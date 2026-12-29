@@ -185,7 +185,7 @@ public class MBSolidifierBlockEntity extends SyncableBlockEntity implements Menu
             if (canFormOutput(recipe)) {
                 isCurrentlyWorking = true;
 
-                int baseMaxProgress = 200;
+                int baseMaxProgress = CastingConfig.defaultSolidifierSpeed.get();
                 double finalModifier = recipe.durationModifier().orElse(1.0);
 
                 int recipeMeltingTemp = recipe.meltingTemp();
@@ -193,11 +193,11 @@ public class MBSolidifierBlockEntity extends SyncableBlockEntity implements Menu
 
                 if (fuelBenefited) {
                     int tempDifference = recipeMeltingTemp - currentTemp;
-                    float tempBonus = (tempDifference / 25f) * 0.01f;
-                    finalModifier -= tempBonus;
+                    double tempBonus = Math.min((tempDifference / 25.0) * 0.01, 0.9);
+                    finalModifier *= 1 - tempBonus;
                 }
 
-                maxProgress = (int) (baseMaxProgress * finalModifier);
+                maxProgress = (int) Math.round(baseMaxProgress * finalModifier);
                 if (maxProgress < 5) maxProgress = 5;
 
                 FluidStack coolantStack = (fuelBenefited && coolantTank != null)
@@ -608,7 +608,7 @@ public class MBSolidifierBlockEntity extends SyncableBlockEntity implements Menu
         filterFluidHandler.deserialize(input.childOrEmpty("filterFluid"));
         storedMolds.deserialize(input.childOrEmpty("storedMolds"));
         progress = input.getIntOr("progress", 0);
-        maxProgress = input.getIntOr("maxProgress", 200);
+        maxProgress = input.getIntOr("maxProgress", CastingConfig.defaultSolidifierSpeed.get());
         int tempVal = input.getIntOr("temperature", Integer.MIN_VALUE);
         this.temperature = (tempVal == Integer.MIN_VALUE) ? OptionalInt.empty() : OptionalInt.of(tempVal);
         long posLong = input.getLongOr("controller_pos", 0);

@@ -3,6 +3,7 @@ package com.benbenlaw.castingmb.block.entity;
 import com.benbenlaw.casting.block.custom.CastingBlock;
 import com.benbenlaw.casting.block.entity.FluidAccepting;
 import com.benbenlaw.casting.block.entity.FluidSending;
+import com.benbenlaw.casting.config.CastingConfig;
 import com.benbenlaw.casting.item.CastingDataComponents;
 import com.benbenlaw.casting.item.FluidMoverItem;
 import com.benbenlaw.casting.item.util.FluidListComponent;
@@ -202,9 +203,9 @@ public class MBControllerBlockEntity extends SyncableBlockEntity implements Menu
                 MeltingRecipe recipe = recipeHolder.value();
 
                 if (currentTemp >= recipe.meltingTemp()) {
-                    int max = 200;
+                    int max = CastingConfig.defaultControllerSpeed.get();
                     int tempDiff = currentTemp - recipe.meltingTemp();
-                    max -= (tempDiff / 100) * 10;
+                    max -= max * (tempDiff / 100) / 20;
                     if (recipe.durationModifier().isPresent()) {
                         max = (int) (max * recipe.durationModifier().get());
                     }
